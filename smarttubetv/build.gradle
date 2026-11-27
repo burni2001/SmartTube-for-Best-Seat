@@ -50,7 +50,8 @@ android {
     compileSdkVersion project.properties.compileSdkVersion
     buildToolsVersion project.properties.buildToolsVersion
     testOptions.unitTests.includeAndroidResources = true
-    ndkVersion "21.0.6113669" // reduce size of the *.so files (stripping debug symbols)
+    // Fork: NDK 21 is gone from the SDK repo, no native code is built here
+    //ndkVersion "21.0.6113669" // reduce size of the *.so files (stripping debug symbols)
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
@@ -165,6 +166,12 @@ android {
         }
         ststable {
             applicationId "org.smarttube.stable"
+            targetSdkVersion project.properties.compileSdkVersion
+        }
+        // Fork: runs next to the original SmartTube, own package and data
+        stfork {
+            applicationId "org.smarttube.fork"
+            missingDimensionStrategy 'default', 'ststable' // library modules only know the upstream flavors
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {

@@ -85,13 +85,6 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
     private void appendAccountSelection(List<Account> accounts, List<Drawable> icons, AppDialogPresenter settingsPresenter) {
         List<OptionItem> optionItems = new ArrayList<>();
 
-        optionItems.add(UiOptionItem.from(
-                getContext().getString(R.string.dialog_account_none), optionItem -> {
-                    selectAccount(null);
-                    settingsPresenter.closeDialog();
-                }, true
-        ));
-
         int index = -1;
 
         for (Account account : accounts) {
@@ -126,9 +119,8 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
         int index = accounts.indexOf(current);
 
         int nextIndex = index + 1;
-        // null == 'without account'
-        selectAccount(nextIndex == accounts.size() ? null : accounts.get(nextIndex));
-        //selectAccount(accounts.get(nextIndex == accounts.size() ? 0 : nextIndex));
+        // Fork: skip the 'without account' state, only cycle between real accounts
+        selectAccount(accounts.get(nextIndex == accounts.size() ? 0 : nextIndex));
     }
 
     public void selectAccount(Account account) {

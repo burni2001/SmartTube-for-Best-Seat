@@ -7,6 +7,7 @@ import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowHeaderPresenter;
+import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 
@@ -25,6 +26,23 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
 
     public ExtendedHeadersSupportFragment() {
         Helpers.setField(this, "mAdapterListener", mCustomAdapterListener);
+    }
+
+    /**
+     * Fork: keep the selected header at a fixed spot (vertical center), the list scrolls under it.
+     */
+    @Override
+    public void setAlignment(int windowAlignOffsetTop) {
+        VerticalGridView grid = getVerticalGridView();
+        if (grid == null) {
+            return;
+        }
+
+        grid.setItemAlignmentOffset(0);
+        grid.setItemAlignmentOffsetPercent(50f);
+        grid.setWindowAlignmentOffset(0);
+        grid.setWindowAlignmentOffsetPercent(50f);
+        grid.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_NO_EDGE);
     }
 
     public void setOnHeaderLongPressedListener(OnHeaderLongPressedListener listener) {

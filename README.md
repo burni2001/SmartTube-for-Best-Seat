@@ -1,3 +1,16 @@
+# Fork notice
+
+This is an unofficial personal fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, maintained by Börni (burni2001). It is not the official app. Please report problems of the original app upstream.
+
+Differences from upstream:
+- Account switcher: no "none" entry, only real accounts.
+- Sidebar: the selected entry stays at a fixed spot, the list scrolls under it.
+- Extra build flavor `stfork` (package `org.smarttube.fork`, app name "SmartTube for Best Seat") that installs next to the original.
+
+Licensed under the same MIT license as upstream.
+
+---
+
 [<img src="images/badge_fdroid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/app.smarttube.fdroid/)
 [<img src="images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/yuliskov/SmartTube/releases)
 
