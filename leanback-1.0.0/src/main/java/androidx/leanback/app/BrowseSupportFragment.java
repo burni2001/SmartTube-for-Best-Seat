@@ -1382,13 +1382,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 showTitleView = isFirstRowWithContent(mSelectedPosition);
             }
             if (showTitleView) {
-                showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
+                showTitleImmediately();
             } else {
-                showTitle(false);
+                hideTitleImmediately();
             }
         } else {
             // Fork: keep the title row (search, avatar) visible next to the sidebar
-            showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
+            showTitleImmediately();
             if (true) {
                 return;
             }

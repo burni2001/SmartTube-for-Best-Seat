@@ -135,14 +135,14 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
         // List mode: no zoom and no leanback dimmer (items highlight themselves, like the sidebar)
         boolean isList = getMainUIData().isSettingsListEnabled();
         VerticalGridPresenter presenter = isList ? new VerticalGridPresenter(androidx.leanback.widget.FocusHighlight.ZOOM_FACTOR_NONE, false) :
-                new VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
+                new VerticalGridPresenter(androidx.leanback.widget.FocusHighlight.ZOOM_FACTOR_SMALL, ViewUtil.FOCUS_DIMMER_ENABLED);
         presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
-        presenter.setNumberOfColumns(isList ? 1 :
-                GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.settings_card_width));
+        presenter.setNumberOfColumns(isList ? 1 : SettingsCardPresenter.getColumns(getContext()));
         setGridPresenter(presenter);
 
         if (mSettingsAdapter == null) {
             SettingsCardPresenter gridPresenter = new SettingsCardPresenter();
+            gridPresenter.setColumns(isList ? 0 : SettingsCardPresenter.getColumns(getContext()));
             mSettingsAdapter = new ArrayObjectAdapter(gridPresenter);
             setAdapter(mSettingsAdapter);
         }

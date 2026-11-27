@@ -85,6 +85,19 @@ public class TitleHelper {
     }
 
     /**
+     * Fork: shows the title without the slide-in animation.
+     */
+    public void hideTitleImmediately() {
+        mTitleView.setVisibility(View.INVISIBLE);
+        mTitleView.setTranslationY(0);
+    }
+
+    public void showTitleImmediately() {
+        mTitleView.setVisibility(View.VISIBLE);
+        mTitleView.setTranslationY(0);
+    }
+
+    /**
      * Shows the title.
      */
     public void showTitle(boolean show) {

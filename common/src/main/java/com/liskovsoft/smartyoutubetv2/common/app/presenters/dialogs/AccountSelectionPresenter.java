@@ -32,6 +32,8 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
     @SuppressLint("StaticFieldLeak")
     private static AccountSelectionPresenter sInstance;
     private static final String PICKER_ACTIVITY = "com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AccountPickerActivity";
+    // Fork: remember the chosen account until the process dies
+    private static boolean sAccountSelected;
     private static List<Account> sPendingAccounts;
     private static List<Drawable> sPendingIcons;
     private final SignInService mSignInService;
@@ -62,9 +64,16 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
             return;
         }
 
+        if (sAccountSelected && !force) {
+            // Fork: already chosen since the app process started
+            return;
+        }
+
+        // Fork: read the accounts once, so the icons always match the accounts (same order)
+        List<Account> accounts = mSignInService.getAccounts();
         GlideIconFetcher.fetchDrawables(getContext(),
-                Helpers.map(mSignInService.getAccounts(), Account::getAvatarImageUrl),
-                icons -> createAndShowDialog(mSignInService.getAccounts(), icons, force));
+                Helpers.map(accounts, Account::getAvatarImageUrl),
+                icons -> createAndShowDialog(accounts, icons, force));
     }
 
     public void nextAccountOrDialog() {
@@ -170,6 +179,7 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
     }
 
     public void selectAccount(Account account) {
+        sAccountSelected = true;
         mSignInService.selectAccount(account);
         Utils.updateChannels(getContext());
 

@@ -22,8 +22,15 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 
 public class AppDialogActivity extends MotherActivity {
     private static final String TAG = AppDialogActivity.class.getSimpleName();
+    // Fork: settings and player dialogs are 25% smaller than the content area
+    private static final float DIALOG_UI_SCALE = 0.75f;
     private AppDialogFragment mFragment;
     private GlobalKeyTranslator mGlobalKeyTranslator;
+
+    @Override
+    protected float getExtraUiScale() {
+        return DIALOG_UI_SCALE;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

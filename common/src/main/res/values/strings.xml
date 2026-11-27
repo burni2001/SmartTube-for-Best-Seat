@@ -316,6 +316,7 @@
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
     <string name="add_separator">Add separator</string>
+    <string name="edit_sidebar">Edit sidebar ...</string>
     <string name="move_separator_up">Move separator up</string>
     <string name="move_separator_down">Move separator down</string>
     <string name="remove_separator">Remove separator</string>

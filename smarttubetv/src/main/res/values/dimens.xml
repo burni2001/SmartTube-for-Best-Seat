@@ -101,9 +101,9 @@
 
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
-    <dimen name="browse_headers_vertical_spacing">10dp</dimen>
+    <dimen name="browse_headers_vertical_spacing">7.5dp</dimen>
     <!-- Fork: extra space above the sidebar list, aligns the first entry with the content headline -->
-    <dimen name="browse_headers_top_offset">47dp</dimen>
+    <dimen name="browse_headers_top_offset">53.5dp</dimen>
     <!-- Fork: space below the last sidebar entry, same as the gap above the search icon -->
     <dimen name="browse_headers_bottom_padding">26dp</dimen>
 
@@ -138,4 +138,7 @@
     <dimen name="tooltip_vertical_padding_mod">6.5dp</dimen>
     <dimen name="tooltip_y_offset_non_touch_mod">0dp</dimen>
     <dimen name="tooltip_y_offset_touch_mod">16dp</dimen>
+    <!-- Fork: sidebar width unchanged, search orb 25% smaller. Origin orb: 52dp -->
+    <dimen name="lb_browse_headers_width">270dp</dimen>
+    <dimen name="lb_search_orb_size">39dp</dimen>
 </resources>

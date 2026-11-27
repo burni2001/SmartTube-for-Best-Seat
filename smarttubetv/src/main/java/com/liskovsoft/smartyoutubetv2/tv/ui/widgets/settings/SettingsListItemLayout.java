@@ -44,26 +44,30 @@ public class SettingsListItemLayout extends LinearLayout {
         // resets the item's own scale after every focus change.
         if (scale != mScale) {
             mScale = scale;
-            setChildScale(R.id.settings_image, scale, true, animate);
-            setChildScale(R.id.settings_title, scale, false, animate);
+            setChildScale(R.id.settings_image, scale, 0f, animate);
+            // Push the text aside by the icon's growth so the two don't overlap
+            View icon = findViewById(R.id.settings_image);
+            float shift = icon != null && icon.getVisibility() == VISIBLE ? icon.getWidth() * (scale - 1f) : 0f;
+            setChildScale(R.id.settings_title, scale, shift, animate);
         }
     }
 
-    private void setChildScale(int id, float scale, boolean centered, boolean animate) {
+    private void setChildScale(int id, float scale, float shiftX, boolean animate) {
         View child = findViewById(id);
         if (child == null) {
             return;
         }
 
-        // Icon grows in place, text grows from its start edge so it extends to the right
-        child.setPivotX(centered ? child.getWidth() / 2f : (isLayoutRtl() ? child.getWidth() : 0));
+        // Left edge stays fixed (like the sidebar): items grow only up, down and to the right
+        child.setPivotX(isLayoutRtl() ? child.getWidth() : 0);
         child.setPivotY(child.getHeight() / 2f);
         child.animate().cancel();
         if (animate) {
-            child.animate().scaleX(scale).scaleY(scale).setDuration(SCALE_DURATION_MS).start();
+            child.animate().scaleX(scale).scaleY(scale).translationX(shiftX).setDuration(SCALE_DURATION_MS).start();
         } else {
             child.setScaleX(scale);
             child.setScaleY(scale);
+            child.setTranslationX(shiftX);
         }
     }
 

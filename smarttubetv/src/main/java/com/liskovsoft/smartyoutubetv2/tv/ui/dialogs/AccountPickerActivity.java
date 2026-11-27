@@ -139,6 +139,19 @@ public class AccountPickerActivity extends Activity {
 
     private static void setFocusLook(View scaled, TextView label, boolean focused, float focusedScale) {
         label.setTextColor(focused ? Color.WHITE : Color.GRAY);
+        // White 3dp ring around the selected avatar (stroke is centered on the edge, the outline clips the outer half)
+        if (scaled instanceof ViewGroup && ((ViewGroup) scaled).getChildAt(0) instanceof ImageView) {
+            View avatar = ((ViewGroup) scaled).getChildAt(0);
+            if (focused) {
+                GradientDrawable ring = new GradientDrawable();
+                ring.setShape(GradientDrawable.OVAL);
+                ring.setColor(Color.TRANSPARENT);
+                ring.setStroke(Math.round(6 * scaled.getResources().getDisplayMetrics().density), Color.WHITE);
+                avatar.setForeground(ring);
+            } else {
+                avatar.setForeground(null);
+            }
+        }
         scaled.animate().scaleX(focused ? focusedScale : 1f).scaleY(focused ? focusedScale : 1f).setDuration(120).start();
     }
 

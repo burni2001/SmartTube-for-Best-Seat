@@ -164,6 +164,35 @@ public class BrandedSupportFragment extends Fragment {
     }
 
     /**
+     * Fork: hides the title without the slide-out animation.
+     */
+    public void hideTitleImmediately() {
+        if (!mShowingTitle) {
+            return;
+        }
+        mShowingTitle = false;
+        if (mTitleHelper != null) {
+            mTitleHelper.hideTitleImmediately();
+        }
+    }
+
+    /**
+     * Fork: shows the title with all components, without the slide-in animation.
+     */
+    public void showTitleImmediately() {
+        if (mTitleViewAdapter != null) {
+            mTitleViewAdapter.updateComponentsVisibility(TitleViewAdapter.FULL_VIEW_VISIBLE);
+        }
+        if (mShowingTitle) {
+            return;
+        }
+        mShowingTitle = true;
+        if (mTitleHelper != null) {
+            mTitleHelper.showTitleImmediately();
+        }
+    }
+
+    /**
      * Shows or hides the title view.
      * @param show True to show title view, false to hide title view.
      */

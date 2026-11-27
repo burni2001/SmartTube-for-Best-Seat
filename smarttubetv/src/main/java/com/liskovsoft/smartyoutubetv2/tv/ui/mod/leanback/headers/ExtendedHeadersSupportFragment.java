@@ -11,7 +11,10 @@ import androidx.leanback.widget.RowHeaderPresenter;
 import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SidebarEditState;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 
 public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     public interface OnHeaderLongPressedListener {
@@ -58,6 +61,82 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
         grid.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
     }
 
+    /**
+     * Fork: OK grabs/drops the focused item, up/down moves a grabbed item, back leaves the edit mode.
+     */
+    private boolean handleEditKey(View view, int keyCode, KeyEvent event, int sectionId, String name) {
+        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        BrowsePresenter presenter = BrowsePresenter.instance(view.getContext());
+
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                if (down && event.getRepeatCount() == 0) {
+                    boolean grab = SidebarEditState.getGrabbedId() == SidebarEditState.NONE;
+                    SidebarEditState.setGrabbedId(grab ? sectionId : SidebarEditState.NONE);
+                    IconHeaderItemPresenter.applyEditVisual(view, sectionId, name);
+                }
+                return true;
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+                if (down) {
+                    presenter.stopSidebarEdit();
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (SidebarEditState.getGrabbedId() != SidebarEditState.NONE) {
+                    if (down) {
+                        presenter.moveSectionInEditMode(SidebarEditState.getGrabbedId(), keyCode == KeyEvent.KEYCODE_DPAD_UP);
+                    }
+                    return true;
+                }
+                return false; // navigate
+            case KeyEvent.KEYCODE_MENU:
+                return true;
+        }
+
+        return false;
+    }
+
+    private android.widget.TextView mEditBadge;
+
+    @Override
+    public void onViewCreated(View view, android.os.Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        SidebarEditState.setListener(this::updateEditBadge);
+        updateEditBadge();
+    }
+
+    @Override
+    public void onDestroyView() {
+        SidebarEditState.setListener(null);
+        mEditBadge = null;
+        super.onDestroyView();
+    }
+
+    /** Fork: shows a hint at the bottom of the sidebar while the edit mode is active */
+    private void updateEditBadge() {
+        if (!(getView() instanceof android.widget.RelativeLayout)) {
+            return;
+        }
+        if (mEditBadge == null) {
+            float density = getResources().getDisplayMetrics().density;
+            mEditBadge = new android.widget.TextView(getContext());
+            mEditBadge.setText("EDIT  -  OK: pick / drop  -  Back: done");
+            mEditBadge.setTextColor(android.graphics.Color.WHITE);
+            mEditBadge.setBackgroundColor(0xCC000000);
+            mEditBadge.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 11 * density);
+            mEditBadge.setPadding(Math.round(8 * density), Math.round(4 * density), Math.round(8 * density), Math.round(4 * density));
+            android.widget.RelativeLayout.LayoutParams lp = new android.widget.RelativeLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM);
+            ((android.widget.RelativeLayout) getView()).addView(mEditBadge, lp);
+        }
+        mEditBadge.setVisibility(SidebarEditState.isActive() ? View.VISIBLE : View.GONE);
+    }
+
     public void setOnHeaderLongPressedListener(OnHeaderLongPressedListener listener) {
         mOnHeaderLongPressedListener = listener;
     }
@@ -94,6 +173,11 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
 
                     // NEW CODE
                     headerView.setOnKeyListener((v, keyCode, event) -> {
+                        // Fork: sidebar edit mode
+                        if (SidebarEditState.isActive()) {
+                            return handleEditKey(v, keyCode, event, (int) ((Row) viewHolder.getItem()).getHeaderItem().getId(), String.valueOf(((Row) viewHolder.getItem()).getHeaderItem().getName()));
+                        }
+
                         if (mOnHeaderLongPressedListener != null) {
                             if (KeyHelpers.isMenuKey(keyCode)) {
                                 if (event.getAction() == KeyEvent.ACTION_DOWN) {

@@ -62,6 +62,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     @SuppressLint("StaticFieldLeak")
     private static BrowsePresenter sInstance;
     private final List<BrowseSection> mSections;
+    private int mEditFocusId = SidebarEditState.NONE; // Fork: section to focus after the next refresh
     private final List<BrowseSection> mErrorSections;
     private final Map<Integer, Observable<MediaGroup>> mGridMapping;
     private final Map<Integer, Observable<List<MediaGroup>>> mRowMapping;
@@ -334,7 +335,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         // Refresh and restore last focus
-        int selectedSectionIndex = findSectionIndex(mCurrentSection != null ? mCurrentSection.getId() : -1);
+        int focusId = mEditFocusId != SidebarEditState.NONE ? mEditFocusId : (mCurrentSection != null ? mCurrentSection.getId() : -1);
+        mEditFocusId = SidebarEditState.NONE;
+        int selectedSectionIndex = findSectionIndex(focusId);
         getView().selectSection(selectedSectionIndex != -1 ? selectedSectionIndex : mBootSectionIndex, false);
     }
 
@@ -500,6 +503,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return; // separators have no content
         }
 
+        if (SidebarEditState.isActive()) {
+            return; // Fork: don't load content while the sidebar is edited
+        }
+
         saveSelectedItems(); // save previous state
         mCurrentSection = focused;
         mCurrentVideo = null; // fast scroll through the sections (fix empty selected item)
@@ -521,6 +528,37 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Collection<Video> items = getSidebarService().getPinnedItems();
 
         return items.contains(item);
+    }
+
+    /**
+     * Fork: sidebar edit mode. Reorder sections and separators directly in the sidebar.
+     */
+    public void startSidebarEdit(BrowseSection section) {
+        SidebarEditState.setActive(true);
+        mEditFocusId = section.getId();
+        updateSections();
+    }
+
+    public void stopSidebarEdit() {
+        SidebarEditState.setActive(false);
+        updateSections();
+    }
+
+    public void moveSectionInEditMode(int sectionId, boolean up) {
+        BrowseSection section = findSectionById(sectionId);
+        if (section == null) {
+            return;
+        }
+        mEditFocusId = sectionId; // keep focus on the moved item
+        if (!section.isSeparator()) {
+            mCurrentSection = section;
+        }
+        if (up) {
+            getSidebarService().moveSectionUp(sectionId);
+        } else {
+            getSidebarService().moveSectionDown(sectionId);
+        }
+        updateSections();
     }
 
     public void moveSectionUp(BrowseSection section) {

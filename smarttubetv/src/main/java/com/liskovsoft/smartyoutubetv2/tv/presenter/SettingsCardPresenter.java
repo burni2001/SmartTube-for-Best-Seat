@@ -21,6 +21,32 @@ public class SettingsCardPresenter extends Presenter {
     private int mDefaultTextColor;
     private int mSelectedBackgroundColor;
     private int mSelectedTextColor;
+    private int mColumns;
+
+    private static final float SIDE_PADDING_DP = 56f;
+
+    private static int getGridWidthPx(Context context) {
+        android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        return Math.round(dm.widthPixels - 2 * SIDE_PADDING_DP * dm.density);
+    }
+
+    /** Fork: number of tiles per row for the big icon grid */
+    public static int getColumns(Context context) {
+        int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        float card = context.getResources().getDimensionPixelSize(R.dimen.settings_card_width)
+                * com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.SIDE_UI_SCALE;
+        return Math.max(1, (int) ((getGridWidthPx(context) + spacing) / (card + spacing)));
+    }
+
+    private static int getTileWidthPx(Context context, int columns) {
+        int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        return (getGridWidthPx(context) - (columns - 1) * spacing) / columns;
+    }
+
+    /** Fork: tiles of the big icon grid stretch to the full grid width */
+    public void setColumns(int columns) {
+        mColumns = columns;
+    }
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -39,8 +65,18 @@ public class SettingsCardPresenter extends Presenter {
         View container = LayoutInflater.from(context).inflate(
                 MainUIData.instance(context).isSettingsListEnabled() ? R.layout.settings_card_list : R.layout.settings_card, null);
         boolean isList = MainUIData.instance(context).isSettingsListEnabled();
+        com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.scale(container, com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.SIDE_UI_SCALE);
         if (!isList) {
+            // Big icon tiles: icon a bit smaller than the scaled default
+            View icon = container.findViewById(R.id.settings_image);
+            if (icon != null && icon.getLayoutParams() != null) {
+                icon.getLayoutParams().width = Math.round(icon.getLayoutParams().width * 0.85f);
+                icon.getLayoutParams().height = Math.round(icon.getLayoutParams().height * 0.85f);
+            }
             container.setBackgroundColor(mDefaultBackgroundColor);
+            if (mColumns > 0) {
+                container.findViewById(R.id.settings_title).getLayoutParams().width = getTileWidthPx(context, mColumns);
+            }
         }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));

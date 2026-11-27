@@ -6,15 +6,17 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.RowHeaderPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SidebarEditState;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
- * Fork: sidebar separator. A thin line. Not focusable: it is moved/removed via the menu of the section above it.
+ * Fork: sidebar separator. A thin line. Focusable only in the sidebar edit mode.
  */
 public class SeparatorHeaderPresenter extends RowHeaderPresenter {
-    private static final int HEIGHT_DP = 28;
+    private static final float SCALE = com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.SIDE_UI_SCALE;
+    private static final int HEIGHT_DP = Math.round(28 * SCALE);
     private static final int LINE_DP = 2;
-    private static final int MARGIN_DP = 24;
+    private static final int MARGIN_DP = Math.round(24 * SCALE);
     private static final int COLOR_IDLE = 0xFF4A4A4A;
 
     @Override
@@ -38,12 +40,38 @@ public class SeparatorHeaderPresenter extends RowHeaderPresenter {
         lp.gravity = android.view.Gravity.CENTER_VERTICAL;
         root.addView(line, lp);
 
+        // Markers shown while the separator is grabbed in the sidebar edit mode
+        for (int i = 0; i < 2; i++) {
+            android.widget.TextView mark = new android.widget.TextView(parent.getContext());
+            mark.setText(i == 0 ? "<" : ">");
+            mark.setTextColor(Color.WHITE);
+            mark.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            mark.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 18 * density);
+            mark.setVisibility(View.GONE);
+            FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            mlp.gravity = android.view.Gravity.CENTER;
+            // "<" and ">" with a gap in the middle, where the line is hidden
+            mark.setTranslationX((i == 0 ? -1 : 1) * Math.round(40 * density));
+            root.addView(mark, mlp);
+        }
+
         return new ViewHolder(root);
+    }
+
+    public static void applyGrab(View root, boolean grabbed) {
+        ViewGroup group = (ViewGroup) root;
+        group.getChildAt(0).setVisibility(grabbed ? View.INVISIBLE : View.VISIBLE); // only "< >" while grabbed
+        for (int i = 1; i < group.getChildCount(); i++) {
+            group.getChildAt(i).setVisibility(grabbed ? View.VISIBLE : View.GONE);
+        }
     }
 
     @Override
     public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item) {
-        // Nothing to bind
+        // Focusable only in the sidebar edit mode, so the separator can be moved
+        androidx.leanback.widget.HeaderItem headerItem = ((androidx.leanback.widget.Row) item).getHeaderItem();
+        viewHolder.view.setFocusable(SidebarEditState.isActive());
+        IconHeaderItemPresenter.applyEditVisual(viewHolder.view, (int) headerItem.getId(), "");
     }
 
     @Override
@@ -53,8 +81,19 @@ public class SeparatorHeaderPresenter extends RowHeaderPresenter {
 
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
-        View line = ((ViewGroup) holder.view).getChildAt(0);
-        int level = Math.round(holder.getSelectLevel() * 255);
+        holder.view.setTag(R.id.header_label, holder.getSelectLevel());
+        applyLook(holder.view);
+    }
+
+    static void applyLook(View root) {
+        View line = ((ViewGroup) root).getChildAt(0);
+        boolean highlight = IconHeaderItemPresenter.isEditHighlighted(root);
+        root.setBackgroundColor(highlight ? 0xFFFFFFFF : 0); // Fork: edit mode, same look as the other items
+        if (highlight) {
+            line.setBackgroundColor(Color.DKGRAY);
+            return;
+        }
+        int level = Math.round(IconHeaderItemPresenter.getLevel(root) * 255);
         line.setBackgroundColor(Color.rgb(
                 Color.red(COLOR_IDLE) + (255 - Color.red(COLOR_IDLE)) * level / 255,
                 Color.green(COLOR_IDLE) + (255 - Color.green(COLOR_IDLE)) * level / 255,

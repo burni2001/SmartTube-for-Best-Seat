@@ -49,6 +49,8 @@ class TooltipPopup {
 
     private final View mContentView;
     private final TextView mMessageView;
+    private android.graphics.drawable.Drawable mDefaultBackground;
+    private android.content.res.ColorStateList mDefaultTextColors;
 
     private final WindowManager.LayoutParams mLayoutParams = new WindowManager.LayoutParams();
     private final Rect mTmpDisplayFrame = new Rect();
@@ -79,6 +81,20 @@ class TooltipPopup {
         }
 
         mMessageView.setText(tooltipText);
+
+        // Fork: the user name next to the avatar is plain bold text without background
+        boolean isUserName = anchorView.getId() == R.id.account_orb;
+        if (mDefaultBackground == null) {
+            mDefaultBackground = mMessageView.getBackground();
+            mDefaultTextColors = mMessageView.getTextColors();
+        }
+        mMessageView.setBackground(isUserName ? null : mDefaultBackground);
+        mMessageView.setTypeface(isUserName ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
+        if (isUserName) {
+            mMessageView.setTextColor(android.graphics.Color.WHITE);
+        } else {
+            mMessageView.setTextColor(mDefaultTextColors);
+        }
 
         computePosition(anchorView, anchorX, anchorY, fromTouch, mLayoutParams);
 
@@ -165,6 +181,14 @@ class TooltipPopup {
         final int spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         mContentView.measure(spec, spec);
         final int tooltipHeight = mContentView.getMeasuredHeight();
+
+        if (anchorView.getId() == R.id.account_orb) {
+            // Fork: show the user name right of the avatar instead of below it
+            final int gap = tooltipOffset;
+            outParams.x = mTmpAnchorPos[0] + anchorView.getWidth() + gap + mContentView.getMeasuredWidth() / 2 - appView.getWidth() / 2;
+            outParams.y = mTmpAnchorPos[1] + (anchorView.getHeight() - tooltipHeight) / 2;
+            return;
+        }
 
         final int yAbove = mTmpAnchorPos[1] + offsetAbove - tooltipOffset - tooltipHeight;
         final int yBelow = mTmpAnchorPos[1] + offsetBelow + tooltipOffset;

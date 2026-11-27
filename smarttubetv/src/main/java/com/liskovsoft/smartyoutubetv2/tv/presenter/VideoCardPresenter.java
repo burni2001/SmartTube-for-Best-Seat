@@ -34,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
  * It contains an Image CardView
  */
 public class VideoCardPresenter extends LongClickPresenter {
+    private static final float SELECTION_FRAME_DP = 4f;
     private static final String TAG = VideoCardPresenter.class.getSimpleName();
     private int mDefaultBackgroundColor = -1;
     private int mDefaultTextColor = -1;
@@ -84,7 +85,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
-        cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        cardView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
@@ -92,9 +93,35 @@ public class VideoCardPresenter extends LongClickPresenter {
         return new ViewHolder(cardView);
     }
 
+    private static android.graphics.drawable.Drawable createSelectionFrame(Context context) {
+        android.graphics.drawable.GradientDrawable frame = new android.graphics.drawable.GradientDrawable();
+        frame.setColor(android.graphics.Color.TRANSPARENT);
+        frame.setCornerRadius(context.getResources().getDimension(R.dimen.lb_rounded_rect_corner_radius));
+        frame.setStroke(Math.round(SELECTION_FRAME_DP * context.getResources().getDisplayMetrics().density), android.graphics.Color.WHITE);
+        return frame;
+    }
+
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
-        int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
-        int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
+        // Fork: no highlight of the text area. Selection is shown by a white frame around the thumbnail.
+        int backgroundColor = android.graphics.Color.TRANSPARENT; // no gray area behind the texts
+        int textColor = mDefaultTextColor;
+
+        View preview = view.findViewById(R.id.main_image_wrapper);
+        if (preview instanceof android.widget.RelativeLayout) {
+            // Round all four corners of the thumbnail (by default only the card's top is rounded)
+            if (preview.getTag(R.id.main_image_wrapper) == null) {
+                final float radius = view.getResources().getDimension(R.dimen.lb_rounded_rect_corner_radius);
+                preview.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View v, android.graphics.Outline outline) {
+                        outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+                    }
+                });
+                preview.setClipToOutline(true);
+                preview.setTag(R.id.main_image_wrapper, Boolean.TRUE);
+            }
+            ((android.widget.RelativeLayout) preview).setForeground(selected ? createSelectionFrame(view.getContext()) : null);
+        }
 
         // Both background colors should be set because the view's
         // background is temporarily visible during animations.

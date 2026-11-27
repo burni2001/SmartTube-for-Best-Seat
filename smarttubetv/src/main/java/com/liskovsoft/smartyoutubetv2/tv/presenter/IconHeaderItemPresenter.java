@@ -45,6 +45,14 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
+        com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.scale(view, com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.SIDE_UI_SCALE);
+        // Fork: span the whole panel, so the edit mode highlight covers the full width
+        int panelWidth = viewGroup.getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width)
+                - viewGroup.getResources().getDimensionPixelSize(R.dimen.lb_browse_header_padding_end);
+        view.setLayoutParams(new ViewGroup.LayoutParams(panelWidth, ViewGroup.LayoutParams.WRAP_CONTENT));
+        view.setTranslationX(-viewGroup.getPaddingStart());
+        view.setPaddingRelative(view.getPaddingStart() + viewGroup.getPaddingStart(), view.getPaddingTop(),
+                view.getPaddingEnd(), view.getPaddingBottom());
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
 
         return new ViewHolder(view);
@@ -63,8 +71,10 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         View rootView = viewHolder.view;
         rootView.setFocusable(true);
 
+
         ImageView iconView = rootView.findViewById(R.id.header_icon);
         if (iconView != null) {
+            iconView.setTag(R.id.header_icon, mIconUrl == null);
             if (mIconUrl != null) {
                 Glide.with(rootView.getContext())
                         .load(mIconUrl)
@@ -83,6 +93,62 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (label != null) {
             label.setText(headerItem.getName());
         }
+
+        applyEditVisual(rootView, (int) headerItem.getId(), headerItem.getName());
+    }
+
+    /**
+     * Fork: sidebar edit mode. A grabbed item gets a light background and "< name >".
+     */
+    public static void applyEditVisual(View root, int id, String name) {
+        root.setTag(R.id.header_icon, id);
+        boolean grabbed = com.liskovsoft.smartyoutubetv2.common.app.presenters.SidebarEditState.getGrabbedId() == id;
+        TextView label = root.findViewById(R.id.header_label);
+        if (label != null) {
+            label.setText(grabbed ? "< " + name + " >" : name);
+            applyEditLook(root);
+        } else {
+            SeparatorHeaderPresenter.applyGrab(root, grabbed);
+            SeparatorHeaderPresenter.applyLook(root);
+        }
+    }
+
+    /** Selection level (0..1) of the item, kept on the root view */
+    static float getLevel(View root) {
+        Object level = root.getTag(R.id.header_label);
+        return level instanceof Float ? (Float) level : 0f;
+    }
+
+    /** True if the item is focused in the edit mode and not grabbed (a grabbed item shows only < >) */
+    static boolean isEditHighlighted(View root) {
+        Object id = root.getTag(R.id.header_icon);
+        return com.liskovsoft.smartyoutubetv2.common.app.presenters.SidebarEditState.isActive() && getLevel(root) > 0.5f
+                && !(id instanceof Integer && (Integer) id == com.liskovsoft.smartyoutubetv2.common.app.presenters.SidebarEditState.getGrabbedId());
+    }
+
+    private static void applyEditLook(View root) {
+        boolean highlight = isEditHighlighted(root);
+        root.setBackgroundColor(highlight ? 0xFFFFFFFF : 0);
+
+        TextView label = root.findViewById(R.id.header_label);
+        if (label.getTag(R.id.header_label) == null) {
+            label.setTag(R.id.header_label, label.getTextColors());
+        }
+        if (highlight) {
+            label.setTextColor(android.graphics.Color.BLACK);
+        } else {
+            label.setTextColor((android.content.res.ColorStateList) label.getTag(R.id.header_label));
+        }
+
+        // Dark icon on the white background (only for built-in icons, not for channel avatars)
+        ImageView icon = root.findViewById(R.id.header_icon);
+        if (icon != null && Boolean.TRUE.equals(icon.getTag(R.id.header_icon))) {
+            if (highlight) {
+                icon.setColorFilter(android.graphics.Color.BLACK, android.graphics.PorterDuff.Mode.SRC_IN);
+            } else {
+                icon.clearColorFilter();
+            }
+        }
     }
 
     @Override
@@ -96,6 +162,12 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
+
+        // Fork: sidebar edit mode shows the focused item with a white background and dark text
+        holder.view.setTag(R.id.header_label, holder.getSelectLevel());
+        if (holder.view.findViewById(R.id.header_label) != null) {
+            applyEditLook(holder.view);
+        }
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {

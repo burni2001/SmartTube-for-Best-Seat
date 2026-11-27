@@ -199,15 +199,9 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
         }
 
         mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.move_section_up), optionItem -> {
-                    //mDialogPresenter.closeDialog();
-                    BrowsePresenter.instance(getContext()).moveSectionUp(mSection);
-                }));
-
-        mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.move_section_down), optionItem -> {
-                    //mDialogPresenter.closeDialog();
-                    BrowsePresenter.instance(getContext()).moveSectionDown(mSection);
+                UiOptionItem.from(getContext().getString(R.string.edit_sidebar), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).startSidebarEdit(mSection);
                 }));
 
         BrowseSection separator = BrowsePresenter.instance(getContext()).getSeparatorAfter(mSection);
@@ -222,18 +216,6 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
         }
 
         // The separator right below this section is managed from here (it can't take focus itself)
-        mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.move_separator_up), optionItem -> {
-                    mDialogPresenter.closeDialog();
-                    BrowsePresenter.instance(getContext()).moveSeparator(separator, mSection, true);
-                }));
-
-        mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.move_separator_down), optionItem -> {
-                    mDialogPresenter.closeDialog();
-                    BrowsePresenter.instance(getContext()).moveSeparator(separator, mSection, false);
-                }));
-
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.remove_separator), optionItem -> {
                     mDialogPresenter.closeDialog();

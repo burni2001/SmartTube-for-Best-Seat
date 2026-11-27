@@ -171,6 +171,7 @@ public class MotherActivity extends FragmentActivity {
     }
 
     public void finishReally() {
+        restoreSharedMetrics();
         try {
             //if (VERSION.SDK_INT >= 21 && getViewManager().getTopView() != null) { // remain root activity in recents
             //    super.finishAndRemoveTask();
@@ -223,8 +224,25 @@ public class MotherActivity extends FragmentActivity {
     }
 
     @Override
+    public void finish() {
+        restoreSharedMetrics();
+        super.finish();
+    }
+
+    /**
+     * Fork: the resources (and their metrics) are shared between activities.<br/>
+     * Undo the extra scale of this activity, or views of the activity below would be inflated with it.
+     */
+    private void restoreSharedMetrics() {
+        if (getExtraUiScale() != 1f && sCachedDisplayMetrics != null) {
+            getResources().getDisplayMetrics().setTo(sCachedDisplayMetrics);
+        }
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        restoreSharedMetrics();
 
         // Stop managing the screensaver so a paused activity cannot keep the display awake.
         mScreensaverManager.suspend();
@@ -258,7 +276,26 @@ public class MotherActivity extends FragmentActivity {
     }
 
     private void initDpi() {
-        getResources().getDisplayMetrics().setTo(getDisplayMetrics(this));
+        DisplayMetrics metrics = getDisplayMetrics(this);
+        float extraScale = getExtraUiScale();
+
+        if (extraScale != 1f) {
+            // Don't touch the shared cached instance
+            DisplayMetrics scaled = new DisplayMetrics();
+            scaled.setTo(metrics);
+            scaled.density *= extraScale;
+            scaled.scaledDensity *= extraScale;
+            metrics = scaled;
+        }
+
+        getResources().getDisplayMetrics().setTo(metrics);
+    }
+
+    /**
+     * Fork: additional UI scale for this activity on top of the user's UI scale.
+     */
+    protected float getExtraUiScale() {
+        return 1f;
     }
 
     private DisplayMetrics getDisplayMetrics(Context context) {
