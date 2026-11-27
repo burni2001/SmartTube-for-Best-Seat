@@ -11,6 +11,9 @@ public class BrowseSection {
     public static final int TYPE_MULTI_GRID = 3;
     public static final int TYPE_ERROR = 4;
     public static final int TYPE_SHORTS_GRID = 5;
+    public static final int TYPE_SEPARATOR = 6;
+    /** Separators are stored as pinned items with a section id at or below this value */
+    public static final int SEPARATOR_ID_MAX = -1000;
     private static final int MAX_TITLE_LENGTH_CHARS = 30;
     private final int mId;
     private String mTitle;
@@ -53,6 +56,10 @@ public class BrowseSection {
         mIconUrl = iconUrl;
         mIsAuthOnly = isAuthOnly;
         mData = data;
+    }
+
+    public boolean isSeparator() {
+        return mType == TYPE_SEPARATOR;
     }
 
     public String getTitle() {

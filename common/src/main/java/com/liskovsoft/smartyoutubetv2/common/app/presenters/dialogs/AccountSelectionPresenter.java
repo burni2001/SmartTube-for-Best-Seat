@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
@@ -9,6 +10,7 @@ import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -29,6 +31,9 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
     private static final String TAG = AccountSelectionPresenter.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
     private static AccountSelectionPresenter sInstance;
+    private static final String PICKER_ACTIVITY = "com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AccountPickerActivity";
+    private static List<Account> sPendingAccounts;
+    private static List<Drawable> sPendingIcons;
     private final SignInService mSignInService;
 
     public AccountSelectionPresenter(Context context) {
@@ -75,11 +80,52 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
             return;
         }
 
+        if (!force) {
+            // Fork: boot selection is a fullscreen picker
+            showPicker(accounts, icons);
+            return;
+        }
+
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
 
         appendAccountSelection(accounts, icons, dialogPresenter);
 
         dialogPresenter.showDialog(getContext().getString(R.string.settings_accounts), this::unhold);
+    }
+
+    private void showPicker(List<Account> accounts, List<Drawable> icons) {
+        sPendingAccounts = accounts;
+        sPendingIcons = icons;
+
+        try {
+            Intent intent = new Intent();
+            intent.setClassName(getContext(), PICKER_ACTIVITY);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Can't start account picker: %s", e.getMessage());
+            sPendingAccounts = null;
+            sPendingIcons = null;
+        }
+    }
+
+    public static List<Account> getPendingAccounts() {
+        return sPendingAccounts;
+    }
+
+    public static List<Drawable> getPendingIcons() {
+        return sPendingIcons;
+    }
+
+    public static void selectPending(Account account) {
+        if (sInstance != null) {
+            sInstance.selectAccount(account);
+        }
+    }
+
+    public static void clearPending() {
+        sPendingAccounts = null;
+        sPendingIcons = null;
     }
 
     private void appendAccountSelection(List<Account> accounts, List<Drawable> icons, AppDialogPresenter settingsPresenter) {

@@ -36,13 +36,23 @@ public class SettingsCardPresenter extends Presenter {
                 ContextCompat.getColor(context, R.color.card_selected_text_grey);
 
         @SuppressLint("InflateParams")
-        View container = LayoutInflater.from(context).inflate(R.layout.settings_card, null);
-        container.setBackgroundColor(mDefaultBackgroundColor);
+        View container = LayoutInflater.from(context).inflate(
+                MainUIData.instance(context).isSettingsListEnabled() ? R.layout.settings_card_list : R.layout.settings_card, null);
+        boolean isList = MainUIData.instance(context).isSettingsListEnabled();
+        if (!isList) {
+            container.setBackgroundColor(mDefaultBackgroundColor);
+        }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
 
         TextView textView = container.findViewById(R.id.settings_title);
+        if (isList) {
+            // Same look as the sidebar: dimmed until focused
+            // Dimming is handled by the item layout itself
+            return new ViewHolder(container);
+        }
+
         textView.setBackgroundColor(mDefaultBackgroundColor);
         textView.setTextColor(mDefaultTextColor);
 
@@ -68,6 +78,11 @@ public class SettingsCardPresenter extends Presenter {
     @Override
     public void onBindViewHolder(ViewHolder viewHolder, Object item) {
         SettingsItem settingsItem = (SettingsItem) item;
+
+        if (MainUIData.instance(viewHolder.view.getContext()).isSettingsListEnabled()) {
+            // Views may be re-bound with the default alpha: re-apply the dimmed state
+            viewHolder.view.setAlpha(viewHolder.view.hasFocus() ? 1f : viewHolder.view.getResources().getFraction(R.fraction.lb_browse_header_unselect_alpha, 1, 1));
+        }
 
         TextView textView = viewHolder.view.findViewById(R.id.settings_title);
 

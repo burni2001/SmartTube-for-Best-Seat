@@ -238,7 +238,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         for (Video item : pinnedItems) {
             if (item != null) {
-                if (item.sectionId == -1) { // pinned channel or playlist
+                if (item.sectionId <= BrowseSection.SEPARATOR_ID_MAX) { // separator
+                    mSections.add(new BrowseSection(item.sectionId, "", BrowseSection.TYPE_SEPARATOR, -1));
+                } else if (item.sectionId == -1) { // pinned channel or playlist
                     BrowseSection section = createPinnedSection(item);
                     mSections.add(section);
                 } else {
@@ -492,8 +494,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionFocused(int sectionId) {
+        BrowseSection focused = findSectionById(sectionId);
+
+        if (focused != null && focused.isSeparator()) {
+            return; // separators have no content
+        }
+
         saveSelectedItems(); // save previous state
-        mCurrentSection = findSectionById(sectionId);
+        mCurrentSection = focused;
         mCurrentVideo = null; // fast scroll through the sections (fix empty selected item)
         updateCurrentSection();
         restoreSelectedItems(); // Don't place anywhere else
@@ -524,6 +532,41 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void moveSectionDown(BrowseSection section) {
         mCurrentSection = section; // move current focus
         getSidebarService().moveSectionDown(section.getId());
+        updateSections();
+    }
+
+    /**
+     * Fork: separator that directly follows the given section, or null.
+     */
+    public BrowseSection getSeparatorAfter(BrowseSection section) {
+        int index = mSections.indexOf(section);
+        if (index == -1 || index + 1 >= mSections.size()) {
+            return null;
+        }
+        BrowseSection next = mSections.get(index + 1);
+        return next.isSeparator() ? next : null;
+    }
+
+    public void moveSeparator(BrowseSection separator, BrowseSection owner, boolean up) {
+        mCurrentSection = owner; // keep focus on the section that owns the separator
+        if (up) {
+            getSidebarService().moveSectionUp(separator.getId());
+        } else {
+            getSidebarService().moveSectionDown(separator.getId());
+        }
+        updateSections();
+    }
+
+    public void addSeparator(BrowseSection section) {
+        mCurrentSection = section; // keep focus
+        getSidebarService().addSeparatorAfter(section.getId());
+        updateSections();
+    }
+
+    public void removeSeparator(BrowseSection separator) {
+        int index = mSections.indexOf(separator);
+        mCurrentSection = index > 0 ? mSections.get(index - 1) : null; // focus the section above
+        getSidebarService().removeSeparator(separator.getId());
         updateSections();
     }
 

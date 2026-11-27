@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- List variant of settings_card: looks like a sidebar item (icon + label, dimmed until focused) -->
+<com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:tools="http://schemas.android.com/tools"
+              android:focusableInTouchMode="true"
+              android:focusable="true"
+              android:orientation="horizontal"
+              android:gravity="center_vertical"
+              android:paddingStart="16dp"
+              android:paddingEnd="16dp"
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp"
+              android:clipChildren="false"
+              android:clipToPadding="false"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content">
+    <ImageView
+        android:id="@+id/settings_image"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:visibility="gone"
+        tools:ignore="ContentDescription"/>
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
+        android:id="@+id/settings_title"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:layout_marginStart="10dp"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        style="@style/TextAppearance.Leanback.Header"/>
+</com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout>

@@ -358,6 +358,13 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mMainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()),
                 mMainUIData.isUploadsAutoLoadEnabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.settings_as_list),
+                optionItem -> {
+                    mMainUIData.setSettingsListEnabled(optionItem.isSelected());
+                    mRestartApp = true;
+                },
+                mMainUIData.isSettingsListEnabled()));
+
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
     }
 }

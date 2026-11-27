@@ -1387,6 +1387,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 showTitle(false);
             }
         } else {
+            // Fork: keep the title row (search, avatar) visible next to the sidebar
+            showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
+            if (true) {
+                return;
+            }
             // when HeaderFragment is showing,  showBranding and showSearch are slightly different
             boolean showBranding;
             boolean showSearch;

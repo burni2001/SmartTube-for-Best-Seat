@@ -80,7 +80,32 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
         mSection = section;
         mVideo = section.getData() instanceof Video ? (Video) section.getData() : null;
 
+        if (section.isSeparator()) {
+            showSeparatorMenu();
+            return;
+        }
+
         MediaServiceManager.instance().authCheck(this::obtainPlaylistsAndShowDialogSigned, this::prepareAndShowDialogUnsigned);
+    }
+
+    private void showSeparatorMenu() {
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.move_separator_up), optionItem -> {
+                    BrowsePresenter.instance(getContext()).moveSectionUp(mSection);
+                }));
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.move_separator_down), optionItem -> {
+                    BrowsePresenter.instance(getContext()).moveSectionDown(mSection);
+                }));
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.remove_separator), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).removeSeparator(mSection);
+                }));
+
+        mDialogPresenter.showDialog(getContext().getString(R.string.separator), this::disposeActions);
     }
 
     private void obtainPlaylistsAndShowDialogSigned() {
@@ -183,6 +208,36 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
                 UiOptionItem.from(getContext().getString(R.string.move_section_down), optionItem -> {
                     //mDialogPresenter.closeDialog();
                     BrowsePresenter.instance(getContext()).moveSectionDown(mSection);
+                }));
+
+        BrowseSection separator = BrowsePresenter.instance(getContext()).getSeparatorAfter(mSection);
+
+        if (separator == null) {
+            mDialogPresenter.appendSingleButton(
+                    UiOptionItem.from(getContext().getString(R.string.add_separator), optionItem -> {
+                        mDialogPresenter.closeDialog();
+                        BrowsePresenter.instance(getContext()).addSeparator(mSection);
+                    }));
+            return;
+        }
+
+        // The separator right below this section is managed from here (it can't take focus itself)
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.move_separator_up), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).moveSeparator(separator, mSection, true);
+                }));
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.move_separator_down), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).moveSeparator(separator, mSection, false);
+                }));
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.remove_separator), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).removeSeparator(separator);
                 }));
     }
 

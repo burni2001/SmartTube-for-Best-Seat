@@ -6,6 +6,7 @@ import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
@@ -67,6 +68,31 @@ public class SidebarService implements ProfileChangeListener {
 
     public void removePinnedItem(Video item) {
         mPinnedItems.remove(item);
+        persistState();
+    }
+
+    /**
+     * Fork: insert a separator right behind the given section.
+     */
+    public void addSeparatorAfter(int sectionId) {
+        int minId = BrowseSection.SEPARATOR_ID_MAX + 1;
+
+        for (Video item : mPinnedItems) {
+            if (item != null && item.sectionId <= BrowseSection.SEPARATOR_ID_MAX) {
+                minId = Math.min(minId, item.sectionId);
+            }
+        }
+
+        Video separator = new Video();
+        separator.sectionId = minId - 1;
+
+        int index = findPinnedItemIndex(sectionId);
+        mPinnedItems.add(index == -1 ? mPinnedItems.size() : index + 1, separator);
+        persistState();
+    }
+
+    public void removeSeparator(int separatorId) {
+        Helpers.removeIf(mPinnedItems, item -> item != null && item.sectionId == separatorId);
         persistState();
     }
 

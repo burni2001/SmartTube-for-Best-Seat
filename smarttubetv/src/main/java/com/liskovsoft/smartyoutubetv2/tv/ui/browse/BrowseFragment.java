@@ -35,6 +35,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.SeparatorHeaderPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
@@ -204,9 +205,15 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         setHeaderPresenterSelector(new PresenterSelector() {
             private final Map<Integer, Presenter> mPresenterMap = new HashMap<>();
+            private final Presenter mSeparatorPresenter = new SeparatorHeaderPresenter();
 
             @Override
             public Presenter getPresenter(Object o) {
+                if (o instanceof PageRow && ((PageRow) o).getHeaderItem() instanceof SectionHeaderItem
+                        && ((SectionHeaderItem) ((PageRow) o).getHeaderItem()).getType() == BrowseSection.TYPE_SEPARATOR) {
+                    return mSeparatorPresenter;
+                }
+
                 Presenter presenter = mPresenterMap.get(o.hashCode());
 
                 if (presenter == null) {

@@ -76,6 +76,9 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
             case BrowseSection.TYPE_MULTI_GRID:
                 fragment = new MultiVideoGridFragment();
                 break;
+            case BrowseSection.TYPE_SEPARATOR:
+                // Separators have no content: show an empty page and skip the section listeners
+                return new VideoRowsFragment();
             case BrowseSection.TYPE_ERROR:
                 fragment = new ErrorDialogFragment((ErrorFragmentData) ((SectionHeaderItem) header).getSection().getData());
                 break;

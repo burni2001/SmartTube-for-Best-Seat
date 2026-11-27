@@ -34,6 +34,7 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
     private BrowsePresenter mMainPresenter;
     private UriBackgroundManager mBackgroundManager;
     private final List<SettingsGroup> mPendingUpdates = new ArrayList<>();
+    private android.view.ViewTreeObserver.OnGlobalFocusChangeListener mFocusListener;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -49,6 +50,68 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
         if (getMainFragmentAdapter().getFragmentHost() != null) {
             getMainFragmentAdapter().getFragmentHost().notifyDataReady(getMainFragmentAdapter());
         }
+    }
+
+    @Override
+    public void onViewCreated(android.view.View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        if (getMainUIData().isSettingsListEnabled() && getBrowseGrid() != null) {
+            // Same top spacing as the sidebar list; clip the top edge so items don't scroll behind the title row
+            androidx.leanback.widget.VerticalGridView grid = getBrowseGrid();
+            int topPadding = getResources().getDimensionPixelSize(R.dimen.lb_browse_title_height)
+                    + getResources().getDimensionPixelSize(R.dimen.browse_headers_top_offset);
+            grid.setItemAnimator(null); // fade animations leave recycled items half transparent
+            grid.setClipToPadding(false);
+            grid.setPadding(grid.getPaddingLeft(), topPadding, grid.getPaddingRight(), grid.getPaddingBottom());
+            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                    v.setClipBounds(new android.graphics.Rect(0, topPadding, r - l, b - t)));
+
+            // Single source of truth for the highlight: the real focus, recomputed for all visible children
+            grid.setOnChildLaidOutListener((parent, child, position, id) -> updateListHighlight(false));
+            mFocusListener = (oldFocus, newFocus) -> updateListHighlight(true);
+            view.getViewTreeObserver().addOnGlobalFocusChangeListener(mFocusListener);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mFocusListener != null && getView() != null) {
+            getView().getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusListener);
+        }
+        mFocusListener = null;
+        super.onDestroyView();
+    }
+
+    private void updateListHighlight(boolean animate) {
+        androidx.leanback.widget.VerticalGridView grid = getBrowseGrid();
+        if (grid == null) {
+            return;
+        }
+
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            android.view.View child = grid.getChildAt(i);
+            com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout item = findItem(child);
+            if (item != null) {
+                item.setHighlighted(child.hasFocus(), animate);
+            }
+        }
+    }
+
+    private static com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout findItem(android.view.View view) {
+        if (view instanceof com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout) {
+            return (com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout) view;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                com.liskovsoft.smartyoutubetv2.tv.ui.widgets.settings.SettingsListItemLayout found = findItem(group.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     @Override
@@ -69,9 +132,13 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
     }
 
     private void setupAdapter() {
-        VerticalGridPresenter presenter = new VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
+        // List mode: no zoom and no leanback dimmer (items highlight themselves, like the sidebar)
+        boolean isList = getMainUIData().isSettingsListEnabled();
+        VerticalGridPresenter presenter = isList ? new VerticalGridPresenter(androidx.leanback.widget.FocusHighlight.ZOOM_FACTOR_NONE, false) :
+                new VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
         presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
-        presenter.setNumberOfColumns(GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.settings_card_width));
+        presenter.setNumberOfColumns(isList ? 1 :
+                GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.settings_card_width));
         setGridPresenter(presenter);
 
         if (mSettingsAdapter == null) {

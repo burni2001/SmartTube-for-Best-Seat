@@ -170,7 +170,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             return;
         }
         if (mBackgroundColorSet) {
-            listView.setBackgroundColor(mBackgroundColor);
+            applyBackgroundColor(listView);
             updateFadingEdgeToBrandColor(mBackgroundColor);
         } else {
             Drawable d = listView.getBackground();
@@ -246,8 +246,18 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         mBackgroundColorSet = true;
 
         if (getVerticalGridView() != null) {
-            getVerticalGridView().setBackgroundColor(mBackgroundColor);
+            applyBackgroundColor(getVerticalGridView());
             updateFadingEdgeToBrandColor(mBackgroundColor);
+        }
+    }
+
+    // Fork: paint the root instead of the list, so clipping the list does not cut the background
+    private void applyBackgroundColor(VerticalGridView listView) {
+        listView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        if (getView() != null) {
+            // Leave out the end padding of the root, the list itself never covered it
+            getView().setBackground(new android.graphics.drawable.InsetDrawable(
+                    new android.graphics.drawable.ColorDrawable(mBackgroundColor), 0, 0, getView().getPaddingEnd(), 0));
         }
     }
 

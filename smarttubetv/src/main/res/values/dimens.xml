@@ -102,6 +102,10 @@
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
     <dimen name="browse_headers_vertical_spacing">10dp</dimen>
+    <!-- Fork: extra space above the sidebar list, aligns the first entry with the content headline -->
+    <dimen name="browse_headers_top_offset">47dp</dimen>
+    <!-- Fork: space below the last sidebar entry, same as the gap above the search icon -->
+    <dimen name="browse_headers_bottom_padding">26dp</dimen>
 
     <!-- Vine card widget values -->
     <dimen name="lb_basic_card_main_width">140dp</dimen>

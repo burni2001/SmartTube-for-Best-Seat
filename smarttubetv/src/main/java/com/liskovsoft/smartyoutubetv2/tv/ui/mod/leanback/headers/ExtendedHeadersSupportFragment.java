@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers;
 
+import android.graphics.Rect;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnLayoutChangeListener;
@@ -10,6 +11,7 @@ import androidx.leanback.widget.RowHeaderPresenter;
 import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     public interface OnHeaderLongPressedListener {
@@ -29,7 +31,7 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     }
 
     /**
-     * Fork: keep the selected header at a fixed spot (vertical center), the list scrolls under it.
+     * Fork: keep the header list still. It only scrolls when the focus reaches the edge of the visible area.
      */
     @Override
     public void setAlignment(int windowAlignOffsetTop) {
@@ -38,11 +40,22 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
             return;
         }
 
+        // Keep the list below the title row (search, avatar): clip only the top edge. The bottom padding
+        // is not clipped, so the list scrolls to the screen edge and only at its end leaves some space.
+        int topPadding = grid.getResources().getDimensionPixelSize(R.dimen.lb_browse_title_height)
+                + grid.getResources().getDimensionPixelSize(R.dimen.browse_headers_top_offset);
+        int bottomPadding = grid.getResources().getDimensionPixelSize(R.dimen.browse_headers_bottom_padding);
+        grid.setClipToPadding(false);
+        grid.setPadding(grid.getPaddingLeft(), topPadding, grid.getPaddingRight(), bottomPadding);
+        grid.setClipBounds(new Rect(0, topPadding, grid.getWidth(), grid.getHeight()));
+        grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                v.setClipBounds(new Rect(0, topPadding, r - l, b - t)));
+
         grid.setItemAlignmentOffset(0);
         grid.setItemAlignmentOffsetPercent(50f);
         grid.setWindowAlignmentOffset(0);
         grid.setWindowAlignmentOffsetPercent(50f);
-        grid.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_NO_EDGE);
+        grid.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
     }
 
     public void setOnHeaderLongPressedListener(OnHeaderLongPressedListener listener) {

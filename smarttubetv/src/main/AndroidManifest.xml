@@ -155,6 +155,12 @@
                   android:screenOrientation="unspecified"
                   android:theme="@style/App.Theme.Leanback.Preferences"/>
 
+        <!-- Fork: fullscreen account picker on boot -->
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AccountPickerActivity"
+                  android:noHistory="true"
+                  android:excludeFromRecents="true"
+                  android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"/>
+
         <!-- Android 8 fallback -->
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque"
             android:noHistory="true"

@@ -105,6 +105,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mChannelCategorySorting;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
+    private boolean mIsSettingsListEnabled;
     private boolean mIsUploadsAutoLoadEnabled;
     private float mCardTextScrollSpeed;
     private long mMenuItems;
@@ -239,6 +240,17 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public void setUploadsOldLookEnabled(boolean enable) {
         mIsUploadsOldLookEnabled = enable;
         persistState();
+    }
+
+    public boolean isSettingsListEnabled() {
+        return mIsSettingsListEnabled;
+    }
+
+    public void setSettingsListEnabled(boolean enable) {
+        mIsSettingsListEnabled = enable;
+        // Persist at once: the app is restarted right after this option changes
+        onDataChange();
+        persistStateInt();
     }
 
     public boolean isChannelsFilterEnabled() {
@@ -452,6 +464,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_DISABLED);
         mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
+        mIsSettingsListEnabled = Helpers.parseBoolean(split, 24, false);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -499,7 +512,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
                 null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
                 mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks));
+                mIsUnlocalizedTitlesEnabled, mUiTweaks, mIsSettingsListEnabled));
     }
 
     public static class ColorScheme {
