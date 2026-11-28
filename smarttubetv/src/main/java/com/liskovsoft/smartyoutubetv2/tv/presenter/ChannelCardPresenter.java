@@ -70,8 +70,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
         }
 
         container.setOnFocusChangeListener((v, hasFocus) -> {
-            int backgroundColor = hasFocus ? mSelectedBackgroundColor :
-                    textView.getTag(R.id.channel_new_content) != null ? mNewContentBackgroundColor : mDefaultBackgroundColor;
+            int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor; // Fork: new content is marked by a dot
             int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
             
             textView.setBackgroundColor(backgroundColor);
@@ -104,8 +103,21 @@ public class ChannelCardPresenter extends LongClickPresenter {
         textView.setText(video.getTitle());
 
         // We should setup props each time because object may be reused by the underlying RecyclerView
-        textView.setBackgroundColor(video.hasNewContent ? mNewContentBackgroundColor : mDefaultBackgroundColor);
+        textView.setBackgroundColor(mDefaultBackgroundColor);
         textView.setTag(R.id.channel_new_content, video.hasNewContent ? true : null);
+
+        // Fork: red dot on the right instead of a red background
+        View dot = viewHolder.view.findViewById(R.id.channel_new_dot);
+        if (dot != null) {
+            dot.setVisibility(video.hasNewContent ? View.VISIBLE : View.GONE);
+        }
+        if (textView.getTag(R.id.channel_title) == null) {
+            textView.setTag(R.id.channel_title, textView.getPaddingRight());
+        }
+        int basePaddingEnd = (Integer) textView.getTag(R.id.channel_title);
+        float density = context.getResources().getDisplayMetrics().density;
+        textView.setPadding(textView.getPaddingLeft(), textView.getPaddingTop(),
+                video.hasNewContent ? basePaddingEnd + Math.round(36 * density) : basePaddingEnd, textView.getPaddingBottom());
 
 
         ImageView imageView = viewHolder.view.findViewById(R.id.channel_image);
