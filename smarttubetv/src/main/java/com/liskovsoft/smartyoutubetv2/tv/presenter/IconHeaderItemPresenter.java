@@ -45,6 +45,14 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
+        // Fork: center icon and label vertically to each other
+        if (view instanceof android.widget.LinearLayout) {
+            ((android.widget.LinearLayout) view).setGravity(android.view.Gravity.CENTER_VERTICAL);
+            View label = view.findViewById(R.id.header_label);
+            if (label != null && label.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) label.getLayoutParams()).topMargin = 0;
+            }
+        }
         com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.scale(view, com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.SIDE_UI_SCALE);
         // Fork: span the whole panel, so the edit mode highlight covers the full width
         int panelWidth = viewGroup.getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width)

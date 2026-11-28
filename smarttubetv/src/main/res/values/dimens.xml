@@ -106,6 +106,8 @@
     <dimen name="browse_headers_top_offset">53.5dp</dimen>
     <!-- Fork: space below the last sidebar entry, same as the gap above the search icon -->
     <dimen name="browse_headers_bottom_padding">26dp</dimen>
+    <!-- Fork: smaller gap between the content rows (sections). Origin: 28dp -->
+    <dimen name="lb_browse_expanded_row_no_hovercard_bottom_padding">8dp</dimen>
 
     <!-- Vine card widget values -->
     <dimen name="lb_basic_card_main_width">140dp</dimen>
