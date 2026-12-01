@@ -315,6 +315,8 @@
     <string name="mark_all_channels_watched">Mark all channels as watched</string>
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
+    <string name="hide_separators">Hide separators</string>
+    <string name="show_separators">Show separators</string>
     <string name="add_separator">Add separator</string>
     <string name="edit_sidebar">Edit sidebar ...</string>
     <string name="move_separator_up">Move separator up</string>

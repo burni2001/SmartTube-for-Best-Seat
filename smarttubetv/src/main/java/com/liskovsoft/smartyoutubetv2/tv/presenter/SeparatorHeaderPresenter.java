@@ -15,7 +15,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class SeparatorHeaderPresenter extends RowHeaderPresenter {
     private static final float SCALE = com.liskovsoft.smartyoutubetv2.tv.util.ForkViewScaler.SIDE_UI_SCALE;
     private static final int HEIGHT_DP = Math.round(28 * SCALE);
-    private static final int LINE_DP = 2;
+    private static final int HIDDEN_HEIGHT_DP = Math.round(10 * SCALE); // tighter gap while separators are hidden
+    private static final float LINE_DP = 1.28f; // 36% thinner than 2dp
     private static final int MARGIN_DP = Math.round(24 * SCALE);
     private static final int COLOR_IDLE = 0xFF4A4A4A;
 
@@ -34,7 +35,7 @@ public class SeparatorHeaderPresenter extends RowHeaderPresenter {
 
         View line = new View(parent.getContext());
         line.setBackgroundColor(COLOR_IDLE);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(LINE_DP * density));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(LINE_DP * density)));
         lp.leftMargin = Math.round(MARGIN_DP * density);
         lp.rightMargin = Math.round(MARGIN_DP * density);
         lp.gravity = android.view.Gravity.CENTER_VERTICAL;
@@ -88,9 +89,22 @@ public class SeparatorHeaderPresenter extends RowHeaderPresenter {
     static void applyLook(View root) {
         View line = ((ViewGroup) root).getChildAt(0);
         boolean highlight = IconHeaderItemPresenter.isEditHighlighted(root);
+        boolean hidden = com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(root.getContext()).isSeparatorsHidden();
+        ViewGroup.LayoutParams rootLp = root.getLayoutParams();
+        if (rootLp != null) {
+            int height = Math.round((hidden && !highlight ? HIDDEN_HEIGHT_DP : HEIGHT_DP) * root.getResources().getDisplayMetrics().density);
+            if (rootLp.height != height) {
+                rootLp.height = height;
+                root.setLayoutParams(rootLp);
+            }
+        }
         root.setBackgroundColor(highlight ? 0xFFFFFFFF : 0); // Fork: edit mode, same look as the other items
         if (highlight) {
             line.setBackgroundColor(Color.DKGRAY);
+            return;
+        }
+        if (hidden) {
+            line.setBackgroundColor(0); // transparent: shows the sidebar background
             return;
         }
         int level = Math.round(IconHeaderItemPresenter.getLevel(root) * 255);

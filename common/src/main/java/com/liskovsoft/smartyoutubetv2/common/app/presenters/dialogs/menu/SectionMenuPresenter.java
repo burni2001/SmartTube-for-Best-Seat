@@ -99,6 +99,8 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
                     BrowsePresenter.instance(getContext()).moveSectionDown(mSection);
                 }));
 
+        appendToggleSeparatorsButton();
+
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.remove_separator), optionItem -> {
                     mDialogPresenter.closeDialog();
@@ -189,6 +191,19 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
                 }));
     }
 
+    /** Fork: hide or show sidebar separators (stored per profile in MainUIData) */
+    private void appendToggleSeparatorsButton() {
+        MainUIData mainUIData = MainUIData.instance(getContext());
+        boolean hidden = mainUIData.isSeparatorsHidden();
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(hidden ? R.string.show_separators : R.string.hide_separators), optionItem -> {
+                    mainUIData.setSeparatorsHidden(!hidden);
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).updateSections();
+                }));
+    }
+
     private void appendMoveSectionButton() {
         if (!mIsMoveSectionEnabled) {
             return;
@@ -203,6 +218,8 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
                     mDialogPresenter.closeDialog();
                     BrowsePresenter.instance(getContext()).startSidebarEdit(mSection);
                 }));
+
+        appendToggleSeparatorsButton();
 
         BrowseSection separator = BrowsePresenter.instance(getContext()).getSeparatorAfter(mSection);
 

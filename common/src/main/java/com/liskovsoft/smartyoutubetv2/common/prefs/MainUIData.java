@@ -246,6 +246,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         return mIsSettingsListEnabled;
     }
 
+    public boolean isSeparatorsHidden() {
+        return mPrefs.isSeparatorsHidden();
+    }
+
+    public void setSeparatorsHidden(boolean hide) {
+        mPrefs.setSeparatorsHidden(hide);
+    }
+
     public void setSettingsListEnabled(boolean enable) {
         mIsSettingsListEnabled = enable;
         // Persist at once: the app is restarted right after this option changes

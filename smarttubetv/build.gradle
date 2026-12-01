@@ -173,8 +173,8 @@ android {
             applicationId "org.smarttube.fork"
             missingDimensionStrategy 'default', 'ststable' // library modules only know the upstream flavors
             targetSdkVersion project.properties.compileSdkVersion
-            versionCode 247502 // upstream versionCode * 100 + fork revision, so merged upstream bumps never go below it
-            versionName "32.85.2"
+            versionCode 247503 // upstream versionCode * 100 + fork revision, so merged upstream bumps never go below it
+            versionName "32.85.3"
         }
         stfdroid {
             applicationId "app.smarttube.fdroid"
