@@ -1,3 +1,7 @@
+<p align="center">
+<img src="images/fork/banner_dark.png" width="480" alt="SmartTube for Best Seat">
+</p>
+
 # SmartTube for Best Seat
 
 An unofficial, personal fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, maintained by Börni ([burni2001](https://github.com/burni2001)). It is not the official app. Please report problems of the original app upstream. Licensed under the same MIT license as upstream.
