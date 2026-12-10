@@ -103,7 +103,7 @@
     <string name="select_account_on_boot">Kontoauswahl beim Start anzeigen</string>
     <string name="player_other">Sonstige</string>
     <string name="player_full_date">Genaues Datum in der Beschreibung</string>
-    <string name="open_channel">Kanal öffnen</string>
+    <string name="open_channel">Zum Kanal</string>
     <string name="open_playlist">Wiedergabeliste öffnen</string>
     <string name="not_interested">Kein Interesse</string>
     <string name="not_recommend_channel">Kanal nicht empfehlen</string>
